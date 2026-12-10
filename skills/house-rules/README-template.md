@@ -19,6 +19,7 @@ Separate sections with `---`. Keep each one short and link to `docs/` for depth.
 2. **Fact badges** (one row): licence (linked), supported runtime versions, test coverage,
    version, and at most one distinctive fact. Rendered by a script and committed as SVGs, so the
    README does not depend on a badge service.
+   **Latest release** *(once there is one)*: one line under the badges with the release's catcher, linked to the release (SKILL.md, *Release*); it changes with every release.
 3. **What is this**: what it does, for whom, and the promise it keeps.
 4. **Screenshots or a short demo** of the real product, with captions; free-licensed sample
    content only, credited.
