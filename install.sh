@@ -29,7 +29,7 @@ install_pinned() {
 
 # agent-skills (MIT): every skill, and its licence next to them.
 copy_agent_skills() {
-  cp -r "$1"/skills/* "$DEST/"
+  cp -R "$1"/skills/* "$DEST/"
   cp "$1/LICENSE" "$DEST/agent-skills-LICENSE"
 }
 
@@ -37,7 +37,7 @@ copy_agent_skills() {
 copy_clarity() {
   mkdir -p "$DEST/clarity/scripts"
   cp "$1/SKILL.md" "$1/LICENSE" "$DEST/clarity/"
-  cp -r "$1/references" "$DEST/clarity/"
+  cp -R "$1/references" "$DEST/clarity/"
   cp "$1/scripts/strip_markdown.py" "$1/scripts/prose_stats.py" "$DEST/clarity/scripts/"
 }
 
@@ -66,7 +66,7 @@ install_graphify
 # Own skills last: where a name collides, ours wins.
 own=()
 for skill in "$HERE"/skills/*/; do
-  cp -r "$skill" "$DEST/"
+  cp -R "$skill" "$DEST/"
   own+=("$(basename "$skill")")
 done
 echo "own skills: installed (${own[*]})" >&2
