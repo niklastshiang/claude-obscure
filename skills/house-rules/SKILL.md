@@ -159,10 +159,10 @@ Owner's rule: **the most capable model available orchestrates** (as of 2026-11: 
   *Why: Stickler's `main` was red for two days (gettext missing in CI) and was found only when release 9 was tagged.*
 - **Keep a written release checklist that grows with the product.** It holds the few mechanical steps (security alerts, version bump, release commit, tag, attached artefacts, metadata, docs check, regenerated README figures, the catcher in the title, the notes and the README) and, above all, **the most important features to try by hand** before the tag. It does not need to be numbered; it needs to be current. When a release adds a feature that matters, add a line.
   *Why: the owner's hand checks at each checkpoint found what tests did not; the list makes that repeatable at every release.*
-- **Generate the facts the README shows** (test count, coverage, version, AI cost) with a script and commit the output, so the README does not depend on an outside service and the numbers are refreshed as a release step.
+- **Generate the facts the README shows** (test count, coverage, version, AI tokens) with a script and commit the output, so the README does not depend on an outside service and the numbers are refreshed as a release step.
 - **Each release has a catcher, the one thing it is about, said so that it tells and, where it fits, amuses.** The title on GitHub is `Release <n>: <catcher>`, the first paragraph of the notes says the catcher in one or two sentences, and the README shows the latest release's catcher near its top, linked to the release. Before a release, Claude proposes the catcher and the first paragraph to the owner and settles both with him; the rest of the notes Claude writes on its own. Updating the README line is a step of the release checklist.
   *Why: the owner's channel announces every release through Taaada (github.com/niklastshiang/taaada) with only the title and the first paragraph; the owner wants to shape those two himself (2026-12-10). The earlier rule that notes fit one Telegram message (at most 3,500 characters) is dropped with it.*
-- Publish how it was made (principle *How it was made*): who wrote the code, who decided, which guardrails held, and what the AI cost (tokens, money at API prices), refreshed every release.
+- Publish how it was made (principle *How it was made*): who wrote the code, who decided, which guardrails held, and how many tokens the AI used (no money figures), refreshed every release.
 
 ## Lessons
 

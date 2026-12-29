@@ -53,7 +53,6 @@ def facts() -> dict[str, str]:
         "skills": str(skills),
         "principles": str(principles),
         "pins": f"{pins} reviewed",
-        "ai_cost": f"≈ {total['cost']:,.0f} USD",
         "ai_tokens": f"{total['tokens'] / 1e6:,.0f} M",
     }
 
@@ -75,7 +74,6 @@ def rows(f: dict[str, str]) -> dict[str, list[tuple[str, str, str]]]:
             ("built-with", "built with", "Claude Code"),
             ("code", "code", "100% AI"),
             ("decisions", "decisions", "100% human"),
-            ("ai-cost", "AI cost", f["ai_cost"]),  # at API prices, see README > ORIGIN
             ("tokens", "tokens", f["ai_tokens"]),
         ],
     }

@@ -211,7 +211,6 @@ them again: [`skills/lets-a-go/principles.md`](skills/lets-a-go/principles.md).
   <img src="docs/badges/origin-built-with.svg" alt="built with Claude Code" />
   <img src="docs/badges/origin-code.svg" alt="code: 100% AI" />
   <img src="docs/badges/origin-decisions.svg" alt="decisions: 100% human" />
-  <img src="docs/badges/origin-ai-cost.svg" alt="AI cost at API prices" />
   <img src="docs/badges/origin-tokens.svg" alt="tokens used" />
 </p>
 
@@ -233,21 +232,19 @@ in.
 </details>
 
 <details>
-<summary><b>What the AI cost</b>: about 26 USD at API prices, as of 2026-11-26</summary>
+<summary><b>What the AI used</b>: 43 M tokens, as of 2026-11-26</summary>
 
 Claude Code logs the tokens of every response;
-[`scripts/ai_usage.py`](scripts/ai_usage.py) sums them and prices them with Anthropic's
-[API prices](https://platform.claude.com/docs/en/about-claude/pricing). Every computer that works
-on this repository records its days in [`docs/usage/`](docs/usage/), and the table adds them up.
-On a subscription the real cost differs; this is what the same work would cost on the API.
+[`scripts/ai_usage.py`](scripts/ai_usage.py) sums them. Every computer that works on this
+repository records its days in [`docs/usage/`](docs/usage/), and the table adds them up.
 
-| Period | Model | Responses | Output tokens | Cache read | API cost |
-|---|---|---:|---:|---:|---:|
-| 17–24 Nov 2026 | Claude Opus 5.5 (the work; Linux) | 253 | 0.26 M | 34 M | 18.30 USD |
-| 26 Nov 2026 | Claude Fable 5.2 (the work; Linux) | 35 | 0.06 M | 4.9 M | 5.89 USD |
-| 17–26 Nov 2026 | Claude Sonnet 5.5 (helpers; Linux) | 43 | 0.03 M | 2.2 M | 1.36 USD |
-| 17–24 Nov 2026 | Claude Haiku 5.5 (helpers; Linux) | 6 | 0.01 M | 0.07 M | 0.02 USD |
-| | **Total** (43 M tokens, about 2.3 hours active) | | | | **about 26 USD** |
+| Period | Model | Responses | Output tokens | Cache read |
+|---|---|---:|---:|---:|
+| 17–24 Nov 2026 | Claude Opus 5.5 (the work; Linux) | 253 | 0.26 M | 34 M |
+| 26 Nov 2026 | Claude Fable 5.2 (the work; Linux) | 35 | 0.06 M | 4.9 M |
+| 17–26 Nov 2026 | Claude Sonnet 5.5 (helpers; Linux) | 43 | 0.03 M | 2.2 M |
+| 17–24 Nov 2026 | Claude Haiku 5.5 (helpers; Linux) | 6 | 0.01 M | 0.07 M |
+| | **Total** (43 M tokens, about 2.3 hours active) | | | |
 
 What is missing: the first day (16 November), worked in cloud sessions on claude.ai/code whose
 logs are not on this computer.

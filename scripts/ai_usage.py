@@ -1,9 +1,9 @@
-"""Tokens, active time and API-equivalent cost of building this project with Claude Code.
+"""Tokens and active time of building this project with Claude Code.
 
 Claude Code keeps each session's log under ~/.claude/projects/<the project's path>/, with the
 token usage of every response. This sums them per model (a response split over several log lines
-counts once) and prices them with Anthropic's API prices. On a subscription the real cost
-differs; the logs on a machine are the only source, so sessions whose logs are gone are missing.
+counts once). The logs on a machine are the only source, so sessions whose logs are gone are
+missing. It records no money (owner, 2026-12-29).
 
     python3 scripts/ai_usage.py                    # this machine's logs, as a table
     python3 scripts/ai_usage.py --record linux     # this machine's days into docs/usage/linux.json
@@ -33,22 +33,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = ROOT / "docs" / "usage"
 PROJECTS = Path.home() / ".claude" / "projects"
-# USD per million tokens, from https://platform.claude.com/docs/en/about-claude/pricing
-# (checked 2026-11-24). Claude Code caches for an hour, so cache writes use the 1 h price.
-PRICES = {
-    "claude-fable-5-2": {"input": 8.0, "cache_write": 16.0, "cache_read": 0.20, "output": 40.0},
-    "claude-opus-5-5": {"input": 4.0, "cache_write": 8.0, "cache_read": 0.20, "output": 20.0},
-    "claude-sonnet-5-5": {"input": 2.0, "cache_write": 4.0, "cache_read": 0.10, "output": 10.0},
-    "claude-haiku-5-5": {"input": 0.10, "cache_write": 0.20, "cache_read": 0.01, "output": 0.50},
-    "claude-haiku-5-5 (long prompt)": {
-        "input": 0.50,
-        "cache_write": 1.0,
-        "cache_read": 0.05,
-        "output": 2.50,
-    },
-}
-# A request whose prompt (input, cache reads and cache writes) is longer pays the long prices
-LONG_PROMPT = {"claude-haiku-5-5": 100_000}
 KINDS = {
     "input": "input_tokens",
     "cache_write": "cache_creation_input_tokens",
@@ -116,16 +100,7 @@ def _responses(paths: list[Path]):
         if key in seen:
             continue
         seen.add(key)
-        yield entry.get("timestamp"), priced_as(message.get("model", "?"), usage), usage
-
-
-def priced_as(model: str, usage: dict) -> str:
-    """The price row a response is billed at: a long prompt has its own row on some models."""
-    limit = LONG_PROMPT.get(model)
-    if limit is None:
-        return model
-    prompt = sum(usage.get(KINDS[kind]) or 0 for kind in ("input", "cache_write", "cache_read"))
-    return f"{model} (long prompt)" if prompt > limit else model
+        yield entry.get("timestamp"), message.get("model", "?"), usage
 
 
 def _add(counts: collections.Counter, usage: dict) -> None:
@@ -205,32 +180,18 @@ def record(device: str, paths: list[Path], records: Path = RECORDS) -> Path:
     return out
 
 
-def cost(model: str, counts: collections.Counter) -> float | None:
-    prices = PRICES.get(model)
-    if prices is None:
-        return None
-    return round(sum(counts[kind] * prices[kind] for kind in KINDS) / 1_000_000, 2)
-
-
 def summary(records: Path = RECORDS) -> tuple[list[dict], dict]:
-    """Every recorded device's hours, tokens, responses and API cost, and their sum. Models
-    without a price are named in `unpriced`; their tokens count, their cost does not."""
+    """Every recorded device's hours, tokens and responses, and their sum."""
     rows = []
-    unpriced: set[str] = set()
     for path in sorted(records.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         minutes = tokens = responses = 0
-        dollars = 0.0
         for day in data["days"].values():
             minutes += day["active_minutes"]
-            for model, counts in day["models"].items():
+            for counts in day["models"].values():
                 counter = collections.Counter(counts)
                 tokens += sum(counter[kind] for kind in KINDS)
                 responses += counter["responses"]
-                price = cost(model, counter)
-                if price is None:
-                    unpriced.add(model)
-                dollars += price or 0.0
         days = sorted(data["days"])
         rows.append(
             {
@@ -240,15 +201,12 @@ def summary(records: Path = RECORDS) -> tuple[list[dict], dict]:
                 "hours": round(minutes / 60, 1),
                 "tokens": tokens,
                 "responses": responses,
-                "cost": round(dollars, 2),
             }
         )
     total = {
         "hours": round(sum(row["hours"] for row in rows), 1),
-        "cost": round(sum(row["cost"] for row in rows), 2),
         "tokens": sum(row["tokens"] for row in rows),
         "responses": sum(row["responses"] for row in rows),
-        "unpriced": sorted(unpriced),
     }
     return rows, total
 
@@ -270,34 +228,31 @@ def main() -> int:
         return 0
     if args.summary:
         rows, total = summary()
-        print("| Device | Days | Active time | Responses | Tokens | Cost (API, USD) |")
-        print("|---|---|---:|---:|---:|---:|")
+        print("| Device | Days | Active time | Responses | Tokens |")
+        print("|---|---|---:|---:|---:|")
         for row in rows:
             print(
                 f"| {row['device']} | {row['from']} to {row['to']} | {row['hours']:,} h | "
-                f"{row['responses']:,} | {row['tokens'] / 1e6:,.0f} M | {row['cost']:,.2f} |"
+                f"{row['responses']:,} | {row['tokens'] / 1e6:,.0f} M |"
             )
         print(
             f"| **Total** | | {total['hours']:,} h | {total['responses']:,} | "
-            f"{total['tokens'] / 1e6:,.0f} M | {total['cost']:,.2f} |"
+            f"{total['tokens'] / 1e6:,.0f} M |"
         )
-        if total["unpriced"]:
-            print(f"\nNo price for: {', '.join(total['unpriced'])} (add it to PRICES)")
         return 0
     totals, first, last = collect(paths)
     print(f"Sessions logged from {first} to {last}\n")
-    print("| Model | Responses | Output tokens | Cache read | Cache written | Cost (API, USD) |")
-    print("|---|---:|---:|---:|---:|---:|")
-    total = 0.0
+    print("| Model | Responses | Input | Output | Cache read | Cache written | All tokens |")
+    print("|---|---:|---:|---:|---:|---:|---:|")
+    total = 0
     for model, counts in sorted(totals.items(), key=lambda kv: -kv[1]["output"]):
-        price = cost(model, counts)
-        total += price or 0.0
-        shown = f"{price:,.2f}" if price is not None else "no price"
+        tokens = sum(counts[kind] for kind in KINDS)
+        total += tokens
         print(
-            f"| {model} | {counts['responses']:,} | {counts['output']:,} | "
-            f"{counts['cache_read']:,} | {counts['cache_write']:,} | {shown} |"
+            f"| {model} | {counts['responses']:,} | {counts['input']:,} | {counts['output']:,} | "
+            f"{counts['cache_read']:,} | {counts['cache_write']:,} | {tokens:,} |"
         )
-    print(f"\nTotal: about {total:,.0f} USD at API prices")
+    print(f"\nTotal: {total / 1e6:,.0f} M tokens")
     return 0
 
 
