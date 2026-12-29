@@ -347,6 +347,14 @@ Done 2026-11-26 (owner; built at first for "more than two" systems, a misreading
 - [x] `scripts/check.sh` green
 - [ ] Owner reads the diff of `lets-a-go` and `house-rules`
 
+## Phase 2d: Lessons, part 4 (spec `SPEC-lessons-4.md`)
+
+Built on 2026-12-29 in one session; the tasks and their state are in `tasks/plan.md`, Phase 2d. Done notes:
+
+- lessons-4-1, 4-2, 4-4: written by Claude from the spec. Of the two subagents' findings behind the spec, 25 commits were opened and compared; all held.
+- lessons-4-3: built by a subagent, its diff read. `python3 -m unittest discover -s skills/lets-a-go/templates/scripts/tests`: 13 tests green, each seen red once (the subagent's report). Not run: the two workflows on GitHub, `actionlint`, anything on Windows or macOS. Known limits: nothing checks that `CI_FULL_PARTS` names the parts of `FULL_PARTS`; the first push of a new branch has no range for the floor guard; the release gate fails on a check that still runs instead of waiting.
+- `scripts/check.sh` green (shellcheck over the two new shell templates, `check_repo.py` with seven new template files, `claude plugin validate`).
+
 ## Phase 3: Proof
 
 ## Task 9: Dry run GTK/Python

@@ -1,0 +1,109 @@
+# A tag "v<major>.<minor>" on the default branch becomes a release that waits as a DRAFT.
+# The owner tries the draft and publishes it himself. A published release is never replaced.
+#   1. "gate": may this tag become a release? (scripts/release_check.py)
+#   2. "build": what users get. It cannot reach a signing secret and takes no cache of another run.
+#   3. "sign": waits for the owner's approval (the environment "release", which the owner protects
+#      with required reviewers), signs, checks and makes the draft.
+# Actions are pinned to full commit shas, with the version in a comment.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  gate:
+    runs-on: {{CI_RUNNER}}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # the state of the checks of the tagged commit
+    outputs:
+      title: ${{ steps.gate.outputs.title }}
+    steps:
+      - uses: actions/checkout@{{CHECKOUT_SHA}} # {{CHECKOUT_VERSION}}
+        with:
+          fetch-depth: 0 # is the tag's commit on the default branch?
+          persist-credentials: false
+      # The version comes from "--version-file <path>" or "--version-command <command>"; a command
+      # must run on a bare runner.
+      - name: The tag, the version, the notes and the checks fit
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          title=$(python3 scripts/release_check.py "$GITHUB_REF_NAME" {{RELEASE_VERSION_ARGUMENT}} \
+            --checks check.yml --notes-out "$RUNNER_TEMP/notes.md")
+          echo "title=$title" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@{{UPLOAD_ARTIFACT_SHA}} # {{UPLOAD_ARTIFACT_VERSION}}
+        with:
+          name: notes
+          path: ${{ runner.temp }}/notes.md
+          if-no-files-found: error
+          retention-days: 30
+
+  build:
+    needs: gate
+    runs-on: {{RELEASE_RUNNER}}
+    timeout-minutes: {{CI_TIMEOUT_MINUTES}}
+    steps:
+      - uses: actions/checkout@{{CHECKOUT_SHA}} # {{CHECKOUT_VERSION}}
+        with:
+          persist-credentials: false
+      # No caches and no secrets here: what is released is built from the tag alone. These steps
+      # leave everything that is released, and nothing else, as files in dist/.
+{{RELEASE_BUILD_STEPS}}
+      - uses: actions/upload-artifact@{{UPLOAD_ARTIFACT_SHA}} # {{UPLOAD_ARTIFACT_VERSION}}
+        with:
+          name: unsigned
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30 # an approval can wait that long
+
+  # A project without a signature removes this job; its two download steps and the draft step then
+  # go into a job of their own, with "needs: [gate, build]" and "contents: write".
+  sign:
+    needs: [gate, build]
+    runs-on: {{RELEASE_RUNNER}}
+    timeout-minutes: {{CI_TIMEOUT_MINUTES}}
+    environment: release # the owner's approval; the signing secrets exist only here
+    permissions:
+      contents: write # the draft release
+    steps:
+      - uses: actions/checkout@{{CHECKOUT_SHA}} # {{CHECKOUT_VERSION}}
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@{{DOWNLOAD_ARTIFACT_SHA}} # {{DOWNLOAD_ARTIFACT_VERSION}}
+        with:
+          name: unsigned
+          path: dist/
+      # Only signing and checking: nothing is built here. The signed files replace those in dist/.
+{{RELEASE_SIGN_STEPS}}
+      - uses: actions/download-artifact@{{DOWNLOAD_ARTIFACT_SHA}} # {{DOWNLOAD_ARTIFACT_VERSION}}
+        with:
+          name: notes
+          path: ${{ runner.temp }}
+      - name: The draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: ${{ needs.gate.outputs.title }}
+        run: |
+          draft=$(gh release list --limit 100 --json tagName,isDraft \
+            --jq ".[] | select(.tagName == \"$GITHUB_REF_NAME\") | .isDraft")
+          case "$draft" in
+            "") gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
+                  --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md" ;;
+            true) gh release upload "$GITHUB_REF_NAME" dist/* --clobber ;; # run again: the text stays
+            *) echo "::error::$GITHUB_REF_NAME is already published and is not replaced"; exit 1 ;;
+          esac
+          echo "The draft of **$TITLE** waits: https://github.com/$GITHUB_REPOSITORY/releases" \
+            >> "$GITHUB_STEP_SUMMARY"

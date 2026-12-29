@@ -2,7 +2,7 @@
 
 - [x] **New name for the repository** (owner, 2026-11-17; decided 2026-11-18: `claude-obscure`, the local folder too). Renamed on GitHub; GitHub redirects the old URL for the web and for `git clone`/`fetch` as long as no new repository takes the name `claude-skills` (docs.github.com, checked 2026-11-18). The marketplace name `niklastshiang` and the plugin names stay.
 
-- [ ] **Version numbering** (owner, 2026-11-18: plain integers, as in `principles.md`). The first release after Phase 3 of `tasks/plan.md` sets `"version": "1"` in `plugin.json` and the tag `1`, and `check_repo.py` gets a check that they agree. Until then there is no `version`, so every commit is an update; `claude plugin validate` warns about it and the check accepts the warning.
+- [ ] **Version numbering** (owner, 2026-12-29: `<major>.<minor>`, as in `principles.md`; plain integers before, 2026-11-18). The first release after Phase 3 of `tasks/plan.md` sets `"version": "1.0"` in `plugin.json` and the tag `v1.0` (whether the manifest takes two parts is read in Claude Code's documentation on that day), and `check_repo.py` gets a check that they agree. Until then there is no `version`, so every commit is an update; `claude plugin validate` warns about it and the check accepts the warning.
 
 - [ ] **Lektorat skills** (owner, 2026-11-17: they stay their own plugin, `lektorat@lektorat-skills`, in `~/Projekte/Buch/lektorat-skills`). That repository has no remote yet. Once it is on GitHub, it can be listed in this marketplace like agent-skills. Replaces the 2026-11-16 plan to move them in here.
 

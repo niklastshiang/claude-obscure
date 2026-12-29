@@ -161,8 +161,9 @@ After `install.sh`, delete the copied folders from `~/.claude/skills` instead. F
 
 ## `> WHERE THE RULES COME FROM`
 
-Every rule in `house-rules` and every principle came out of Stickler, and most say what happened
-there. Three of them:
+Every rule in `house-rules` and every principle came out of Stickler or, since December 2026,
+out of Tiggidy Taggidy, an Android app that was the first project started with `lets-a-go`. Most
+say what happened there. Three of them:
 
 - **Done means it ran in the real program**, not that the tests are green. Nearly every
   checkpoint found bugs that all tests had passed: a data file missing from the installed package,
@@ -180,7 +181,7 @@ them again: [`skills/lets-a-go/principles.md`](skills/lets-a-go/principles.md).
 ## `> ROADMAP`
 
 - **Now:** dry runs of `lets-a-go` on real stacks and in adopt mode.
-- **Next:** release 1.
+- **Next:** release 1.0.
 
 <details>
 <summary><b>Done</b></summary>
@@ -200,6 +201,11 @@ them again: [`skills/lets-a-go/principles.md`](skills/lets-a-go/principles.md).
   several computers and branches, checks that say why they are red, CI that installs and starts
   what users get, and a lessons file in every project, read before each release; Flutter for
   programs with more than one target system (owner)
+- 2026-12-29: what Stickler's releases 11 to 21 and the first ten releases of Tiggidy Taggidy
+  taught ([spec](SPEC-lessons-4.md)): tests that wait for an event and share nothing, CI that
+  checks a commit once and keeps its reports, rules for state and for answers from outside, a
+  release made by its tag behind a gate, a way for my approval through the floor guard, and
+  notes per language and toolkit; release numbers with a major and a minor part (owner)
 
 </details>
 
@@ -232,7 +238,7 @@ in.
 </details>
 
 <details>
-<summary><b>What the AI used</b>: 43 M tokens, as of 2026-11-26</summary>
+<summary><b>What the AI used</b>: 58 M tokens, as of 2026-12-29</summary>
 
 Claude Code logs the tokens of every response;
 [`scripts/ai_usage.py`](scripts/ai_usage.py) sums them. Every computer that works on this
@@ -244,7 +250,9 @@ repository records its days in [`docs/usage/`](docs/usage/), and the table adds 
 | 26 Nov 2026 | Claude Fable 5.2 (the work; Linux) | 35 | 0.06 M | 4.9 M |
 | 17–26 Nov 2026 | Claude Sonnet 5.5 (helpers; Linux) | 43 | 0.03 M | 2.2 M |
 | 17–24 Nov 2026 | Claude Haiku 5.5 (helpers; Linux) | 6 | 0.01 M | 0.07 M |
-| | **Total** (43 M tokens, about 2.3 hours active) | | | |
+| 29 Dec 2026 | Claude Fable 5.2 (the work; Linux) | 39 | 0.09 M | 7.1 M |
+| 29 Dec 2026 | Claude Sonnet 5.6 (helpers; Linux) | 94 | 0.15 M | 6.7 M |
+| | **Total** (58 M tokens, about 2.8 hours active) | | | |
 
 What is missing: the first day (16 November), worked in cloud sessions on claude.ai/code whose
 logs are not on this computer.

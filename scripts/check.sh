@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 shellcheck install.sh scripts/check.sh .githooks/pre-commit \
-  skills/lets-a-go/templates/scripts/check.sh skills/lets-a-go/templates/.githooks/pre-commit
+  skills/lets-a-go/templates/scripts/check.sh skills/lets-a-go/templates/scripts/ci_scope.sh \
+  skills/lets-a-go/templates/.githooks/pre-commit skills/lets-a-go/templates/.githooks/commit-msg
 python3 -I scripts/check_repo.py
 
 claude_cli=${CLAUDE_CLI:-claude}

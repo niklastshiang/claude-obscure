@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Hands the commit message to the floor guard, which decides what the message lets pass.
+# Enable once per clone: git config core.hooksPath .githooks
+#
+# Contract of the floor guard's message check (CONSTRAINTS.md, *Floor*):
+# - it takes the message file as its last argument and looks at the staged changes;
+# - each of these lines in the message lets exactly the finding it names pass, nothing else:
+#     Owner-approved: <finding> - <reason>   (any finding, after the owner said so)
+#     Test-deleted: <path> - <reason>        (a deleted test file)
+#     Tests-removed: <path> - <reason>       (tests removed from a file that stays)
+# - exit 0 clean, 1 violation, 2 could not run.
+# The guard's run over a push or pull request (--base, in CI) reads the same lines from the commit
+# messages in that range. A run before the commit (scripts/check.sh) has no message yet: it reports
+# such findings and leaves the verdict to this hook and to CI.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+# The floor guard's command for checking a message file, one array element per word.
+message_guard=("{{FLOOR_GUARD_MESSAGE}}")
+
+exec "${message_guard[@]}" "$1"

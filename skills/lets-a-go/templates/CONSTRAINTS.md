@@ -11,7 +11,7 @@ Applies to {{SCOPE}}.
 - No skipped or deleted tests without a reason in the commit message: {{SKIPS}}
 - No secrets in source: tokens and keys only come from the environment or the platform's credential store
 - No build output or large binaries in git: {{IGNORED_ARTIFACTS}} are in `.gitignore`
-- This file does not get weakened to make a change pass
+- This file does not get weakened to make a change pass. When the owner changes a rule, the commit carries `Owner-approved: <finding> - <reason>`; a deleted test file carries `Test-deleted: <path> - <reason>`, a test file that loses assertions `Tests-removed: <path> - <reason>`. The guard lets exactly the named finding pass
 
 Checked by `{{FLOOR_GUARD}}` (diff-based, exit 0 clean / 1 violation / 2 guard could not run), ported from the reference in `agent-skills/constraint-driven-development/references/floor-guard.md`.
 
@@ -24,7 +24,7 @@ Checked by `{{FLOOR_GUARD}}` (diff-based, exit 0 clean / 1 violation / 2 guard c
 | Floor | Zero floor violations in the diff | `{{FLOOR_GUARD}}` (CI: `--base` = the state before the push) | fast, task, full |
 | Tests | All tests pass | `{{TEST}}` | task, full |
 | Coverage | Line coverage >= {{COVERAGE}} % of {{COVERAGE_SCOPE}} | `{{COVERAGE_CMD}}` | task, full |
-| Version | The version is an integer and the same everywhere it appears | a test in the suite | task, full |
+| Version | The version is `<major>.<minor>` (two numbers, no third) and the same everywhere it appears | a test in the suite | task, full |
 | Secrets | No secrets anywhere in the git history | `gitleaks git . --redact --no-banner` | full (CI) |
 
 Reasons:
@@ -36,7 +36,7 @@ Reasons:
 
 | Metric | Today | Direction |
 |--------|-------|-----------|
-| – | – | – |
+| Mutants caught ({{MUTATION_TOOL}}) | not measured yet | measured when the owner asks for a run; no step of a release |
 
 ## Exceptions
 

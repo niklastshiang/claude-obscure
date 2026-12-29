@@ -73,7 +73,20 @@ Tasks are named by their module from here on, as the spec's item 2 asks.
 - [x] `scripts/check.sh` green
 - [ ] Owner reads the diff of `lets-a-go` and `house-rules`
 
-Phase 3 starts after Checkpoint B2 and Checkpoint lessons-3, so the dry runs test the changed skills. The app of Task 10 is open: the owner chooses it (2026-11-24).
+### Phase 2d: Lessons, part 4 (approved 2026-12-29; spec `SPEC-lessons-4.md`)
+
+- [x] lessons-4-1: `house-rules`: rules 1–33, the sections *State and Answers From Outside* and *CI That Earns Its Minutes*, red flags and verification
+- [x] lessons-4-2: `principles.md`: *Quality bar* (85 % per language, mutation runs when asked, the owner's line) and *Release numbering* (major and minor)
+- [x] lessons-4-3: Templates: the full tier in parts, `ci_scope.sh`, `check.yml`, the `commit-msg` hook, `release_check.py` with its tests, `release.yml`, the release checklist, the word list; `check_repo.py` requires them
+- [x] lessons-4-4: `lets-a-go`: the new Day 1 questions, the recipe, the new placeholders; `stack-notes.md`
+- [x] lessons-4-5: Fresh-context review of lessons-4-1 to 4-4 against the spec
+
+### Checkpoint lessons-4
+- [x] `scripts/check.sh` green
+- [ ] Owner reads the diff of `house-rules`, `principles.md` and `lets-a-go`
+- [ ] The new templates have run in a real project: nothing of them has run on GitHub yet
+
+Phase 3 starts after Checkpoint B2, Checkpoint lessons-3 and Checkpoint lessons-4, so the dry runs test the changed skills. The app of Task 10 is open: the owner chooses it (2026-11-24).
 
 ### Phase 3: Proof
 - [ ] Task 9: Dry run GTK/Python

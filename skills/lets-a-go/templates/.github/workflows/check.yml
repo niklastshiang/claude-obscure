@@ -10,13 +10,58 @@ permissions:
   contents: read
 
 jobs:
+  # A push to a branch with an open pull request starts two runs. The pull request's run checks
+  # more (the merge with its base, and the floor over the whole pull request), so the push's run
+  # leaves the checks to it. Whenever that is not certain, the push's run does them.
+  scope:
+    runs-on: {{CI_RUNNER}}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      check: ${{ steps.scope.outputs.check }}
+    steps:
+      - uses: actions/checkout@{{CHECKOUT_SHA}} # {{CHECKOUT_VERSION}}
+        with:
+          fetch-depth: 0 # the floor guard compares against the state before the push
+      - name: Who checks this commit
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: scripts/ci_scope.sh >> "$GITHUB_OUTPUT"
+      # Here and not only in the check job: that one can be left out or cancelled by a newer push,
+      # and the newer push's floor guard starts where this one ends. If the guard needs a tool the
+      # runner lacks, set it up in a step before this one.
+      - name: Floor guard over this push
+        if: github.event_name == 'push'
+        env:
+          BASE: ${{ github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: scripts/check.sh floor
+
   check:
-    # One job per operating system the project runs on (lets-a-go, step 3 decision 1), each with
-    # the full test suite from the first commit and a time limit, so a hanging test fails the job.
+    needs: scope
+    # Also when the scope job failed: a red floor guard there does not hide what the checks say.
+    if: ${{ !cancelled() && needs.scope.outputs.check != 'false' }}
+    # A newer push to the same branch or pull request ends the older run. Never on the default
+    # branch and never for a tag: there every run has a group of its own.
+    concurrency:
+      group: >-
+        check-${{ matrix.os }}-${{ matrix.part }}-${{ (github.ref_type == 'tag' || github.ref ==
+        format('refs/heads/{0}', github.event.repository.default_branch))
+        && github.run_id || github.ref }}
+      cancel-in-progress: true
+    # One job per operating system the project runs on (lets-a-go, step 3 decision 1) and per part
+    # of "scripts/check.sh full", side by side, each with a time limit, so a hanging test fails it.
     strategy:
       fail-fast: false
       matrix:
         os: {{CI_OS_RUNNERS}} # e.g. [ubuntu-…, macos-…, windows-…], the newest of each
+        # "task", then every name in full_parts of scripts/check.sh, separated by commas. A part
+        # missing here never runs in CI: change both together.
+        part: [task, {{CI_FULL_PARTS}}]
     runs-on: ${{ matrix.os }}
     timeout-minutes: {{CI_TIMEOUT_MINUTES}}
     defaults:
@@ -28,24 +73,52 @@ jobs:
       - uses: actions/checkout@{{CHECKOUT_SHA}} # {{CHECKOUT_VERSION}}
         with:
           fetch-depth: 0 # the floor guard compares against the state before the push
+      # Setup of the toolchain. Every file a check fetches from outside is cached under a key of
+      # the file that pins its version and hash, and fetched with a retry that lasts at least a
+      # minute (the gitleaks download in the job "secrets" shows how). A step that only one part
+      # needs gets "if: matrix.part == …".
 {{CI_SETUP_STEPS}}
-      - name: Lint, format, floor guard, tests with coverage
+      - name: The full tier, one part of it
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: scripts/check.sh full
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PART: ${{ matrix.part }}
+        run: scripts/check.sh full "$PART"
+      # A failed run's reports hold what the log does not.
+      - name: Test reports, when a step failed
+        if: failure()
+        uses: actions/upload-artifact@{{UPLOAD_ARTIFACT_SHA}} # {{UPLOAD_ARTIFACT_VERSION}}
+        with:
+          name: reports-${{ matrix.os }}-${{ matrix.part }}
+          path: |
+            {{CI_REPORT_PATHS}}
+          if-no-files-found: ignore
+          retention-days: 14
 
   secrets:
     runs-on: {{CI_RUNNER}}
+    timeout-minutes: {{CI_TIMEOUT_MINUTES}}
     steps:
       - uses: actions/checkout@{{CHECKOUT_SHA}} # {{CHECKOUT_VERSION}}
         with:
           fetch-depth: 0 # scan the whole history
+      # This file pins gitleaks' version and hash, so it is the cache's key.
+      - uses: actions/cache@{{CACHE_SHA}} # {{CACHE_VERSION}}
+        with:
+          path: ~/.cache/gitleaks
+          key: gitleaks-${{ runner.os }}-${{ hashFiles('.github/workflows/check.yml') }}
       - name: gitleaks (whole history, values redacted)
         env:
           VERSION: {{GITLEAKS_VERSION}}
+          SHA256: {{GITLEAKS_SHA256}}
         run: |
-          base="https://github.com/gitleaks/gitleaks/releases/download/v$VERSION"
-          curl -sSfLO "$base/gitleaks_${VERSION}_linux_x64.tar.gz"
-          curl -sSfL "$base/gitleaks_${VERSION}_checksums.txt" | grep linux_x64.tar.gz | sha256sum -c -
-          tar xzf "gitleaks_${VERSION}_linux_x64.tar.gz" gitleaks
-          ./gitleaks git . --redact --no-banner
+          archive="$HOME/.cache/gitleaks/gitleaks_${VERSION}_linux_x64.tar.gz"
+          if [[ ! -f "$archive" ]]; then
+            mkdir -p "${archive%/*}"
+            # Tried again on any error for about two minutes.
+            curl -sSfL --retry 10 --retry-delay 12 --retry-all-errors --retry-max-time 120 -o "$archive" \
+              "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/${archive##*/}"
+          fi
+          echo "$SHA256  $archive" | sha256sum -c -
+          tar xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git . --redact --no-banner

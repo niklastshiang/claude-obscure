@@ -10,10 +10,11 @@ for this repository:
   never copied into this repository.
 - Runtime: Claude Code 2.1.324 or later (TokenEconomizer's marketplace is pinned by commit);
   bash and git for `install.sh`; Python 3.10 or later for the checks and for TokenEconomizer, 3.11 or later for graphify.
-- Versions: plain integers 1, 2, 3 … as in `principles.md` (owner, 2026-11-18). Until the first
-  release, after Phase 3 of `tasks/plan.md`, the plugin manifest has no `version`, so every
-  commit is an update. The first release sets `"version": "1"` and the tag `1`, together with a
-  check that the two agree.
+- Versions: `<major>.<minor>` as in `principles.md` (owner, 2026-12-29; plain integers before,
+  2026-11-18). Until the first release, after Phase 3 of `tasks/plan.md`, the plugin manifest has
+  no `version`, so every commit is an update. The first release sets `"version": "1.0"` and the
+  tag `v1.0`, together with a check that the two agree; whether the manifest takes two parts is
+  read in Claude Code's documentation on that day.
 - Hosting: GitHub, public.
 - Third-party code is pinned to reviewed commits. To move a pin, read the diff since the old
   commit (for plugins with hooks: every hook and script), then change the sha in
