@@ -153,7 +153,8 @@ Rules for the spec of anything that stores, deletes or reacts. Each became a rul
 
 - Questions 1 to 4: yes to every rule, to the principle's new wording, to the line `Owner-approved:` and to `stack-notes.md`.
 - Question 5: major and minor as recommended, and "auch in die anderen Projekte danach einbringen": each project changes in a task of its own after this one.
-- Not answered, and left as it is: whether minor releases go to the Telegram channel. Taaada announces every tag that begins with `v`, so they do until the owner says otherwise (Claude's reading).
+- Minor releases do not go to the Telegram channel, only major ones (owner, 2026-12-29, after the projects' branches were built). Taaada's reusable workflow decides it by the tag.
+- Confirmed the same day: Stickler publishes one last plain `v22` that carries the reader for both forms, and dotted tags after it; Tiggidy Taggidy's title is `Release <major>.<minor>: <catcher>` without the "v", and its version code is `major * 1000 + minor` after 10.0.
 - Found while the other projects were read, after the approval: every installed Stickler since release 12 reads only tags of the form `v<integer>` when it looks for an update. The rule on version numbers in `house-rules` got a sentence for it, and Stickler's change needs the owner's word on the way across.
 
 ## Out of scope

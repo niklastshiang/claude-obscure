@@ -263,7 +263,7 @@ in.
 </details>
 
 <details>
-<summary><b>What the AI used</b>: 58 M tokens, as of 2026-12-29</summary>
+<summary><b>What the AI used</b>: 76 M tokens, as of 2026-12-29</summary>
 
 Claude Code logs the tokens of every response;
 [`scripts/ai_usage.py`](scripts/ai_usage.py) sums them. Every computer that works on this
@@ -275,9 +275,9 @@ repository records its days in [`docs/usage/`](docs/usage/), and the table adds 
 | 26 Nov 2026 | Claude Fable 5.2 (the work; Linux) | 35 | 0.06 M | 4.9 M |
 | 17–26 Nov 2026 | Claude Sonnet 5.5 (helpers; Linux) | 43 | 0.03 M | 2.2 M |
 | 17–24 Nov 2026 | Claude Haiku 5.5 (helpers; Linux) | 6 | 0.01 M | 0.07 M |
-| 29 Dec 2026 | Claude Fable 5.2 (the work; Linux) | 39 | 0.09 M | 7.1 M |
-| 29 Dec 2026 | Claude Sonnet 5.6 (helpers; Linux) | 94 | 0.15 M | 6.7 M |
-| | **Total** (58 M tokens, about 2.8 hours active) | | | |
+| 29 Dec 2026 | Claude Fable 5.2 (the work; Linux) | 65 | 0.11 M | 15 M |
+| 29 Dec 2026 | Claude Sonnet 5.6 (helpers; Linux) | 157 | 0.22 M | 16 M |
+| | **Total** (76 M tokens, about 3.9 hours active) | | | |
 
 What is missing: the first day (16 November), worked in cloud sessions on claude.ai/code whose
 logs are not on this computer.
