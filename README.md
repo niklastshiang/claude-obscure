@@ -24,7 +24,8 @@
 <p align="center">
   <a href="#-install"><strong>Install</strong></a> ·
   <a href="#-the-plugins">The plugins</a> ·
-  <a href="#-how-a-project-starts">How a project starts</a> ·
+  <a href="#-warnings-and-limits">Warnings</a> ·
+  <a href="#-how-it-works">How it works</a> ·
   <a href="skills/lets-a-go/principles.md">Principles</a> ·
   <a href="https://github.com/niklastshiang/stickler">Stickler</a>
 </p>
@@ -45,7 +46,9 @@ recommendation, records each one, and builds a scaffold whose checks hold from t
 
 The rules come from building [Stickler](https://github.com/niklastshiang/stickler), a drum
 transcriber that grew from a command-line benchmark into desktop apps for Linux and the Mac over
-nine releases, then began a Windows app. Most rules carry a one-line *Why* with what happened there.
+nine releases, then began a Windows app, and since December 2026 from
+[Tiggidy Taggidy](https://github.com/niklastshiang/tiggidy-taggidy), an Android app that was the
+first project started with `lets-a-go`. Most rules carry a one-line *Why* with what happened there.
 
 ---
 
@@ -67,23 +70,25 @@ graph that Claude can query instead of reading file after file.
 
 ---
 
-## `> HOW A PROJECT STARTS`
+## `> WARNINGS AND LIMITS`
 
-`/kickoff:lets-a-go` in an empty folder, one session:
+Read this before you install it.
 
-1. **Where.** Name and one-line purpose; it creates `YYYY-MM-DD_Name`. In a folder that already
-   holds a project it switches to adopt mode and changes no existing file.
-2. **Principles.** My [principles](skills/lets-a-go/principles.md) as one table, then one
-   question: anything different this time? A deviation becomes an ADR.
-3. **Project decisions,** one at a time, each researched on the web that day, with options, a
-   recommendation and dated sources: where it runs, the stack, the versions, the licence, the
-   forge's and stores' rules on AI-generated code. Each answer becomes an ADR.
-4. **Scaffold.** `CLAUDE.md`, `CONSTRAINTS.md`, three check tiers (fast, task, full), the
-   pre-commit hook, CI, the README; the stack's part worked out fresh, so versions are current.
-5. **Close.** `git init`, the hook on, the task tier green, the first commit through the hook.
-
-Then `spec-driven-development` from agent-skills takes over for the product, and `house-rules`
-for the way of working.
+- **These are one person's rules.** They come from two projects of mine, Stickler and Tiggidy
+  Taggidy. A rule's *Why* says what happened there, not that it holds everywhere. They assume one
+  owner who makes every decision and an agent that writes all the code.
+- **The plugin changes how Claude works in every project** it is switched on for: it asks before
+  it decides what a user can see, it does not call work done that never ran, and it commits only
+  through the hook.
+- **Nothing here is released yet.** Every commit is an update; release 1.0 follows the dry runs
+  (see [`> ROADMAP`](#-roadmap)).
+- **The newest templates have not run in a real project.** The CI workflow in parts, the release
+  workflow with its gate and the commit-message hook were built on 2026-12-29 and tried on one
+  Linux computer; nothing of them has run on GitHub.
+- **Two tools next to the plugins run code of their own.** TokenEconomizer starts background
+  processes, keeps what it learns in `~/.tokeneconomizer` and asks Haiku through your own
+  `claude`; graphify writes a block into `~/.claude/CLAUDE.md`. Both are pinned to commits I
+  read, and both are optional (see [`> INSTALL`](#-install)).
 
 ---
 
@@ -159,7 +164,7 @@ After `install.sh`, delete the copied folders from `~/.claude/skills` instead. F
 
 ---
 
-## `> WHERE THE RULES COME FROM`
+## `> WHY`
 
 Every rule in `house-rules` and every principle came out of Stickler or, since December 2026,
 out of Tiggidy Taggidy, an Android app that was the first project started with `lets-a-go`. Most
@@ -175,6 +180,26 @@ say what happened there. Three of them:
 
 The principles are my answers to the questions every project raises, so `lets-a-go` never asks
 them again: [`skills/lets-a-go/principles.md`](skills/lets-a-go/principles.md).
+
+---
+
+## `> HOW IT WORKS`
+
+`/kickoff:lets-a-go` in an empty folder, one session:
+
+1. **Where.** Name and one-line purpose; it creates `YYYY-MM-DD_Name`. In a folder that already
+   holds a project it switches to adopt mode and changes no existing file.
+2. **Principles.** My [principles](skills/lets-a-go/principles.md) as one table, then one
+   question: anything different this time? A deviation becomes an ADR.
+3. **Project decisions,** one at a time, each researched on the web that day, with options, a
+   recommendation and dated sources: where it runs, the stack, the versions, the licence, the
+   forge's and stores' rules on AI-generated code. Each answer becomes an ADR.
+4. **Scaffold.** `CLAUDE.md`, `CONSTRAINTS.md`, three check tiers (fast, task, full), the
+   pre-commit hook, CI, the README; the stack's part worked out fresh, so versions are current.
+5. **Close.** `git init`, the hook on, the task tier green, the first commit through the hook.
+
+Then `spec-driven-development` from agent-skills takes over for the product, and `house-rules`
+for the way of working.
 
 ---
 
